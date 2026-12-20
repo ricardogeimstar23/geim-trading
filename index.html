@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d17">
+<title>GEIM TRADING</title>
+
+<style>
+:root {
+  --bg:#080d17;
+  --panel:#101827;
+  --panel2:#172235;
+  --border:#253249;
+  --green:#20d99a;
+  --red:#ff6475;
+  --text:#f0f4fa;
+  --muted:#8997ad;
+  --blue:#638cff;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+button,input,select {font:inherit}
+button {cursor:pointer}
+
+header {
+  height:70px;
+  padding:0 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:#080d17f5;
+}
+
+.logo {
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+
+.logo span {color:var(--green)}
+
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.status {
+  font-size:11px;
+  color:var(--green);
+  background:#103529;
+  padding:9px 12px;
+  border-radius:20px;
+}
+
+.container {
+  width:92%;
+  max-width:1250px;
+  margin:32px auto;
+}
+
+.welcome {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:25px;
+}
+
+h1 {font-size:27px;margin:0 0 8px}
+h2 {font-size:18px;margin:0 0 18px}
+
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.demo-label {
+  color:#eab85c;
+  background:#392d18;
+  padding:9px 12px;
+  border-radius:7px;
+  font-size:11px;
+  font-weight:bold;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:20px;
+  min-width:0;
+}
+
+.stat-label {
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:13px;
+}
+
+.stat-value {
+  font-size:25px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+.green {color:var(--green)}
+.red {color:var(--red)}
+
+.main-grid {
+  display:grid;
+  grid-template-columns:1.7fr 1fr;
+  gap:18px;
+}
+
+.chart-card {min-height:350px}
+
+.chart-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.chart-price {
+  font-size:28px;
+  font-weight:bold;
+  margin:17px 0 6px;
+}
+
+.chart-controls {
+  display:flex;
+  gap:6px;
+  margin-top:12px;
+}
+
+.chart-controls button {
+  border:1px solid var(--border);
+  background:var(--panel2);
+  color:var(--muted);
+  padding:7px 12px;
+  border-radius:6px;
+  font-size:11px;
+}
+
+.chart-controls button.active {
+  background:#153d32;
+  color:var(--green);
+  border-color:#286b52;
+}
+
+canvas {
+  width:100%;
+  height:190px;
+  margin-top:15px;
+  display:block;
+}
+
+.stock-list {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.stock {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:13px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.stock:hover,.stock.selected {
+  border-color:var(--green);
+  background:#122229;
+}
+
+.stock-left {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:0;
+}
+
+.stock-icon {
+  width:39px;
+  height:39px;
+  background:var(--panel2);
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+.stock-name {font-weight:bold;font-size:13px}
+.stock-symbol {font-size:11px;color:var(--muted);margin-top:4px}
+
+.stock-price {
+  text-align:right;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.stock-change {
+  font-size:11px;
+  margin-top:5px;
+}
+
+.actions {
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.action-btn {
+  flex:1;
+  border:0;
+  padding:14px;
+  border-radius:8px;
+  font-weight:bold;
+  color:#07140f;
+  background:var(--green);
+}
+
+.action-btn.sell {
+  background:#45202b;
+  color:var(--red);
+}
+
+.portfolio {margin-top:20px}
+
+.portfolio-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+  gap:10px;
+  font-size:13px;
+}
+
+.empty {
+  text-align:center;
+  padding:28px 5px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+}
+
+footer {
+  text-align:center;
+  padding:30px 15px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+  border-top:1px solid var(--border);
+  margin-top:40px;
+}
+
+.modal-bg {
+  position:fixed;
+  inset:0;
+  background:#000b;
+  z-index:10;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal {
+  width:100%;
+  max-width:390px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:24px;
+}
+
+.modal h2 {margin-bottom:20px}
+
+.modal label {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin:15px 0 7px;
+}
+
+.modal input,.modal select {
+  width:100%;
+  padding:13px;
+  background:var(--bg);
+  color:white;
+  border:1px solid var(--border);
+  border-radius:8px;
+  outline:none;
+}
+
+.modal-buttons {
+  display:flex;
+  gap:10px;
+  margin-top:22px;
+}
+
+.modal-buttons button {
+  flex:1;
+  padding:13px;
+  border:0;
+  border-radius:8px;
+  font-weight:bold;
+}
+
+.cancel {background:var(--panel2);color:white}
+.confirm {background:var(--green);color:#06130e}
+
+.notice {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.6;
+  margin-top:15px;
+}
+
+.toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#173b30;
+  color:var(--green);
+  border:1px solid #286b52;
+  padding:13px 20px;
+  border-radius:9px;
+  display:none;
+  z-index:20;
+  font-size:13px;
+  text-align:center;
+  width:max-content;
+  max-width:90%;
+}
+
+@media(max-width:750px) {
+  .container {width:94%;margin:23px auto}
+  .main-grid {grid-template-columns:1fr}
+  .stats {grid-template-columns:1fr 1fr}
+  .stats .card:last-child {grid-column:span 2}
+  .stat-value {font-size:21px}
+  .welcome {align-items:flex-start;flex-direction:column}
+  .chart-card {min-height:320px}
+}
+
+@media(max-width:380px) {
+  .logo {font-size:18px}
+  .status {font-size:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">GEIM <span>TRADING</span></div>
+  <div class="header-right">
+    <div class="status">● SIMULADOR ACTIVO</div>
+  </div>
+</header>
+
+<main class="container">
+
+<section class="welcome">
+  <div>
+    <h1>Bienvenido a GEIM TRADING</h1>
+    <div class="muted">
+      Tu mercado. Tus decisiones. Tu aprendizaje.
+    </div>
+  </div>
+  <div class="demo-label">MODO DE DEMOSTRACIÓN</div>
+</section>
+
+<section class="stats">
+
+  <div class="card">
+    <div class="stat-label">Capital disponible</div>
+    <div class="stat-value green" id="cash">50,000 DG</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Valor del portafolio</div>
+    <div class="stat-value" id="portfolioValue">0 DG</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Ganancia / pérdida total</div>
+    <div class="stat-value" id="profit">0 DG</div>
+  </div>
+
+</section>
+
+<section class="main-grid">
+
+  <div class="card chart-card">
+
+    <div class="chart-top">
+      <div>
+        <h2 id="chartName">Apple Inc.</h2>
+        <div class="muted" id="chartSymbol">NASDAQ: AAPL</div>
+      </div>
+      <div class="demo-label">DEMO</div>
+    </div>
+
+    <div class="chart-price" id="chartPrice">189.40 DG</div>
+    <div class="muted" id="chartChange">
+      +2.35% · Dato ilustrativo
+    </div>
+
+    <canvas id="chart"></canvas>
+
+    <div class="chart-controls">
+      <button class="active" onclick="changePeriod(1,this)">1D</button>
+      <button onclick="changePeriod(2,this)">1S</button>
+      <button onclick="changePeriod(3,this)">1M</button>
+      <button onclick="changePeriod(4,this)">1A</button>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn" onclick="openTrade('buy')">
+        COMPRAR
+      </button>
+      <button class="action-btn sell" onclick="openTrade('sell')">
+        VENDER
+      </button>
+    </div>
+
+  </div>
+
+  <div>
+    <h2>Mercado de acciones</h2>
+    <div class="stock-list" id="stocks"></div>
+  </div>
+
+</section>
+
+<section class="card portfolio">
+  <h2>Mi portafolio</h2>
+  <div id="holdings"></div>
+</section>
+
+</main>
+
+<footer>
+  GEIM TRADING © 2026<br>
+  Plataforma educativa de simulación bursátil.<br>
+  Los precios mostrados son ilustrativos, no cotizaciones reales.<br>
+  No se realizan operaciones con dinero real.
+</footer>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+
+    <h2 id="modalTitle">Comprar acciones</h2>
+
+    <label>Selecciona una acción</label>
+    <select id="tradeStock" onchange="updateTradeInfo()"></select>
+
+    <label>Cantidad de acciones</label>
+    <input id="quantity" type="number" min="1" step="1" value="1"
+      oninput="updateTradeInfo()">
+
+    <div class="notice" id="tradeInfo"></div>
+
+    <div class="modal-buttons">
+      <button class="cancel" onclick="closeModal()">Cancelar</button>
+      <button class="confirm" onclick="executeTrade()">Confirmar</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const INITIAL_CASH = 50000;
+const STORAGE_KEY = "geimTradingDemoV1";
+
+const stocks = [
+  {
+    symbol:"AAPL",
+    name:"Apple",
+    company:"Apple Inc.",
+    price:189.40,
+    change:2.35,
+    icon:"A"
+  },
+  {
+    symbol:"NVDA",
+    name:"NVIDIA",
+    company:"NVIDIA Corporation",
+    price:875.20,
+    change:3.80,
+    icon:"N"
+  },
+  {
+    symbol:"TSLA",
+    name:"Tesla",
+    company:"Tesla Inc.",
+    price:172.50,
+    change:-1.25,
+    icon:"T"
+  },
+  {
+    symbol:"MSFT",
+    name:"Microsoft",
+    company:"Microsoft Corporation",
+    price:420.10,
+    change:1.42,
+    icon:"M"
+  },
+  {
+    symbol:"AMZN",
+    name:"Amazon",
+    company:"Amazon.com Inc.",
+    price:178.30,
+    change:0.85,
+    icon:"A"
+  }
+];
+
+let state = {
+  cash:INITIAL_CASH,
+  holdings:{},
+  invested:0
+};
+
+let selected = "AAPL";
+let tradeType = "buy";
+let chartPeriod = 1;
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved) {
+      const parsed = JSON.parse(saved);
+
+      if(
+        typeof parsed.cash === "number" &&
+        parsed.holdings &&
+        typeof parsed.holdings === "object" &&
+        typeof parsed.invested === "number"
+      ) {
+        state = parsed;
+      }
+    }
+  } catch(error) {
+    console.log("No se pudieron cargar los datos.");
+  }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+}
+
+function money(value) {
+  return value.toLocaleString("es-MX",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  }) + " DG";
+}
+
+function getStock(symbol) {
+  return stocks.find(s=>s.symbol===symbol);
+}
+
+function renderStocks() {
+  const container = document.getElementById("stocks");
+
+  container.innerHTML = stocks.map(s=>`
+    <div class="stock ${selected===s.symbol?'selected':''}"
+      onclick="selectStock('${s.symbol}')">
+
+      <div class="stock-left">
+        <div class="stock-icon">${s.icon}</div>
+        <div>
+          <div class="stock-name">${s.name}</div>
+          <div class="stock-symbol">${s.symbol}</div>
+        </div>
+      </div>
+
+      <div class="stock-price">
+        ${money(s.price)}
+        <div class="stock-change ${s.change>=0?'green':'red'}">
+          ${s.change>0?'+':''}${s.change.toFixed(2)}%
+        </div>
+      </div>
+
+    </div>
+  `).join("");
+}
+
+function selectStock(symbol) {
+  selected = symbol;
+  updateChart();
+  renderStocks();
+}
+
+function updateStats() {
+  let marketValue = 0;
+
+  for(const symbol in state.holdings) {
+    const stock = getStock(symbol);
+    const holding = state.holdings[symbol];
+
+    if(stock && holding) {
+      marketValue += holding.quantity * stock.price;
+    }
+  }
+
+  const profit = state.cash + marketValue -
+    INITIAL_CASH;
+
+  document.getElementById("cash").textContent =
+    money(state.cash);
+
+  document.getElementById("portfolioValue").textContent =
+    money(marketValue);
+
+  const profitElement = document.getElementById("profit");
+
+  profitElement.textContent =
+    (profit>0?"+":"") + money(profit);
+
+  profitElement.className =
+    "stat-value " + (profit>=0?"green":"red");
+}
+
+function renderHoldings() {
+  const container = document.getElementById("holdings");
+
+  const symbols = Object.keys(state.holdings)
+    .filter(s=>state.holdings[s].quantity>0);
+
+  if(symbols.length===0) {
+    container.innerHTML = `
+      <div class="empty">
+        Todavía no tienes acciones.<br>
+        ¡Explora el mercado y realiza tu primera compra!
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = symbols.map(symbol=>{
+    const stock = getStock(symbol);
+    const holding = state.holdings[symbol];
+    const value = holding.quantity * stock.price;
+    const result = value - holding.cost;
+
+    return `
+      <div class="portfolio-row">
+        <div>
+          <strong>${stock.name}</strong><br>
+          <span class="muted">
+            ${holding.quantity} acciones · ${symbol}
+          </span>
+        </div>
+
+        <div style="text-align:right">
+          <strong>${money(value)}</strong><br>
+          <span class="${result>=0?'green':'red'}">
+            ${result>=0?'+':''}${money(result)}
+          </span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateAll() {
+  updateStats();
+  renderHoldings();
+  saveData();
+}
+
+function updateChart() {
+  const stock = getStock(selected);
+
+  document.getElementById("chartName").textContent =
+    stock.company;
+
+  document.getElementById("chartSymbol").textContent =
+    "NASDAQ: " + stock.symbol;
+
+  document.getElementById("chartPrice").textContent =
+    money(stock.price);
+
+  document.getElementById("chartChange").textContent =
+    (stock.change>0?"+":"") +
+    stock.change.toFixed(2) +
+    "% · Dato ilustrativo";
+
+  drawChart();
+}
+
+function drawChart() {
+  const canvas = document.getElementById("chart");
+  const rect = canvas.getBoundingClientRect();
+
+  if(!rect.width) return;
+
+  const ratio = window.devicePixelRatio || 1;
+
+  canvas.width = rect.width * ratio;
+  canvas.height = 190 * ratio;
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio,ratio);
+
+  const width = rect.width;
+  const height = 190;
+
+  const stock = getStock(selected);
+  const points = 45;
+  const values = [];
+
+  let value = stock.price * 0.94;
+
+  for(let i=0;i<points;i++) {
+    const movement =
+      (Math.random()-0.47) *
+      stock.price * 0.012;
+
+    value += movement;
+    values.push(value);
+  }
+
+  values[values.length-1] = stock.price;
+
+  const min = Math.min(...values) -
+    stock.price * 0.015;
+
+  const max = Math.max(...values) +
+    stock.price * 0.015;
+
+  function yPosition(v) {
+    return height -
+      ((v-min)/(max-min)) *
+      (height-20)-10;
+  }
+
+  ctx.strokeStyle = "#243247";
+  ctx.lineWidth = 1;
+
+  for(let i=1;i<5;i++) {
+    const y = i*height/5;
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(width,y);
+    ctx.stroke();
+  }
+
+  const up = stock.change >= 0;
+  const color = up ? "#20d99a" : "#ff6475";
+
+  ctx.beginPath();
+
+  values.forEach((v,i)=>{
+    const x = i/(points-1)*width;
+    const y = yPosition(v);
+
+    if(i===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+
+  ctx.lineTo(width,height);
+  ctx.lineTo(0,height);
+  ctx.closePath();
+
+  const gradient = ctx.createLinearGradient(0,0,0,height);
+  gradient.addColorStop(0,up?"#20d99a35":"#ff647535");
+  gradient.addColorStop(1,"#20d99a00");
+
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  const lastY = yPosition(stock.price);
+
+  ctx.beginPath();
+  ctx.arc(width-2,lastY,4,0,Math.PI*2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function changePeriod(period,button) {
+  chartPeriod = period;
+
+  document.querySelectorAll(".chart-controls button")
+    .forEach(b=>b.classList.remove("active"));
+
+  button.classList.add("active");
+
+  drawChart();
+}
+
+function openTrade(type) {
+  tradeType = type;
+
+  document.getElementById("modalTitle").textContent =
+    type==="buy"?"Comprar acciones":"Vender acciones";
+
+  const select = document.getElementById("tradeStock");
+
+  select.innerHTML = stocks.map(s=>`
+    <option value="${s.symbol}"
+      ${s.symbol===selected?'selected':''}>
+      ${s.name} (${s.symbol})
+    </option>
+  `).join("");
+
+  document.getElementById("quantity").value = 1;
+
+  document.getElementById("modal").style.display = "flex";
+
+  updateTradeInfo();
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+function updateTradeInfo() {
+  const symbol = document.getElementById("tradeStock").value;
+  const quantity = Math.floor(
+    Number(document.getElementById("quantity").value)
+  );
+
+  const stock = getStock(symbol);
+  const total = stock.price * quantity;
+
+  const info = document.getElementById("tradeInfo");
+
+  if(!Number.isFinite(quantity) || quantity<1) {
+    info.textContent = "Introduce una cantidad válida.";
+    return;
+  }
+
+  if(tradeType==="buy") {
+    info.textContent =
+      "Precio por acción: "+money(stock.price)+
+      ". Total: "+money(total)+
+      ". Disponible: "+money(state.cash);
+  } else {
+    const owned = state.holdings[symbol]?.quantity || 0;
+
+    info.textContent =
+      "Precio por acción: "+money(stock.price)+
+      ". Total: "+money(total)+
+      ". Tienes: "+owned+" acciones.";
+  }
+}
+
+function executeTrade() {
+  const symbol = document.getElementById("tradeStock").value;
+  const quantity = Math.floor(
+    Number(document.getElementById("quantity").value)
+  );
+
+  const stock = getStock(symbol);
+
+  if(!Number.isFinite(quantity) || quantity<1) {
+    showToast("Introduce una cantidad válida.");
+    return;
+  }
+
+  const total = stock.price * quantity;
+
+  if(tradeType==="buy") {
+
+    if(total>state.cash) {
+      showToast("No tienes suficientes DOLARGEIMS.");
+      return;
+    }
+
+    state.cash -= total;
+
+    if(!state.holdings[symbol]) {
+      state.holdings[symbol] = {
+        quantity:0,
+        cost:0
+      };
+    }
+
+    state.holdings[symbol].quantity += quantity;
+    state.holdings[symbol].cost += total;
+
+    showToast("¡Compra simulada realizada!");
+
+  } else {
+
+    const holding = state.holdings[symbol];
+
+    if(!holding || holding.quantity<quantity) {
+      showToast("No tienes suficientes acciones.");
+      return;
+    }
+
+    const averageCost = holding.cost / holding.quantity;
+
+    holding.quantity -= quantity;
+    holding.cost -= averageCost * quantity;
+
+    if(holding.quantity===0) {
+      delete state.holdings[symbol];
+    }
+
+    state.cash += total;
+
+    showToast("¡Venta simulada realizada!");
+  }
+
+  selected = symbol;
+
+  closeModal();
+  renderStocks();
+  updateChart();
+  updateAll();
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+
+  toast.textContent = message;
+  toast.style.display = "block";
+
+  clearTimeout(window.toastTimer);
+
+  window.toastTimer = setTimeout(()=>{
+    toast.style.display = "none";
+  },2600);
+}
+
+loadData();
+renderStocks();
+updateChart();
+updateAll();
+
+window.addEventListener("resize",drawChart);
+</script>
+
+</body>
+</html>
